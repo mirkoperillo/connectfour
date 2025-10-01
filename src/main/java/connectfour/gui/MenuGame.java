@@ -17,12 +17,13 @@ import connectfour.model.Level;
 public class MenuGame extends JMenu {
 
 	private static final long serialVersionUID = -8054253667305414054L;
+	private App app;
 	private ApplicationWindow window;
 	private Game game;
 
-	public MenuGame(ApplicationWindow window) {
-		this.window = window;
-		this.game = this.window.game;
+	public MenuGame(App app) {
+		this.window = app.getWindow();
+		this.game = app.getGame();
 		init();
 	}
 
@@ -65,7 +66,7 @@ public class MenuGame extends JMenu {
 	/* attivazione di Game>New, apertura di una nuova partita con dialog */
 	private void menuGameNew_actionPerformed(ActionEvent e) {
 		/* apertura del dialog con le impostazioni di gioco */
-		NewGameDialog dlg = new NewGameDialog(window, "", true);
+		NewGameDialog dlg = new NewGameDialog(app, "", true);
 		Dimension dlgSize = dlg.getPreferredSize();
 		Dimension frmSize = getSize();
 		Point loc = getLocation();
@@ -78,7 +79,7 @@ public class MenuGame extends JMenu {
 			return;
 
 		/* le componenti vengono reinizializzate */
-		window.graphicGrid.cleanGrid();
+		window.getGraphicGrid().cleanGrid();
 		game.gameGrid.init();
 
 		window.gameOver = false;
@@ -87,31 +88,29 @@ public class MenuGame extends JMenu {
 		game.gameGrid.currentPlayer = 1;
 		game.reset();
 
-		window.graphicGrid.updateUI();
+		window.getGraphicGrid().updateUI();
 		if (!game.isNetworkGame()) {
 			window.startNewLocalGame();
 		}
 
 		if (game.getLevel() == Level.HARD) {
-			window.menuSettingsLevelNormal.setState(false);
-			window.menuSettingsLevelHard.setState(true);
+			app.getWindow().getMenuBars().setLevelHard();
 		} else {
-			window.menuSettingsLevelNormal.setState(true);
-			window.menuSettingsLevelHard.setState(false);
+			app.getWindow().getMenuBars().setLevelNormal();
 		}
 
 		/* se abilitiamo la modalita' rete per la prima volta */
-		if (window.game.isNetworkGame() && !window.game.isNetworkEnabled()) {
+		if (game.isNetworkGame() && !game.isNetworkEnabled()) {
 			/* apre il thread */
 			Game g = new Game();
 			// g.start();
 			g.newGame();
 		} else {
 			/* se abbiamo appena finito di giocare in rete... */
-			if (window.game.isNetworkEnabled()) {
+			if (game.isNetworkEnabled()) {
 				/* ...e vogliamo smettere */
-				if (!window.game.isNetworkGame()) {
-					window.game.disableNetwork();
+				if (!game.isNetworkGame()) {
+					game.disableNetwork();
 //					try {
 //						game.networkGame.s.close();
 //					} catch (Exception ex) {

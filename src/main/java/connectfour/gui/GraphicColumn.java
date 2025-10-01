@@ -26,6 +26,7 @@ import javax.swing.ImageIcon;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 
+import connectfour.model.Game;
 import connectfour.model.Grid.Winner;
 
 public class GraphicColumn extends JPanel {
@@ -41,6 +42,7 @@ public class GraphicColumn extends JPanel {
 
 	/* griglia di appartenenza */
 	GraphicGrid ownerGrd;
+	private App app;
 
 	/* layout del pannello */
 	private GridLayout gridLayout;
@@ -57,7 +59,8 @@ public class GraphicColumn extends JPanel {
 
 	/* metodi */
 	/* costruttore parametrico */
-	public GraphicColumn(int index, GraphicGrid owner) {
+	public GraphicColumn(App app, int index, GraphicGrid owner) {
+		this.app = app;
 		id = index;
 		// semaphore = 1 - semaphore;
 		ownerGrd = owner;
@@ -102,57 +105,59 @@ public class GraphicColumn extends JPanel {
 		 * turno � dell'avversario oppure dopo avere inserito un gettone
 		 */
 		// FIXME
-//		if (ownerGrd.ownerFrm.launcherApp.game.isNetworkEnabled())
-//			if (ownerGrd.ownerFrm.launcherApp.networkGame.myColumn != -1)
+//		if (app.getWindow().launcherApp.game.isNetworkEnabled())
+//			if (app.getWindow().launcherApp.networkGame.myColumn != -1)
 //				return;
-//		if (ownerGrd.ownerFrm.launcherApp.game.isNetworkEnabled() && !ownerGrd.ownerFrm.launcherApp.networkGame.neturn)
+//		if (app.getWindow().launcherApp.game.isNetworkEnabled() && !app.getWindow().launcherApp.networkGame.neturn)
 //			return;
 
 		/*
 		 * il click ha effetto soltanto su configurazioni di partite non concluse oppure
 		 * su quelle concluse ma da cui poi sono state rimossi uno o pi� gettoni
 		 */
-		if (!ownerGrd.ownerFrm.gameOver || ownerGrd.ownerFrm.removing) {
-			int r = ownerGrd.ownerFrm.game.gameGrid.insertMove(id, ownerGrd.ownerFrm.game.gameGrid.currentPlayer);
+		GraphicGrid grid = app.getWindow().getGraphicGrid();
+		Game game = app.getGame();
+		if (!app.getWindow().gameOver || app.getWindow().removing) {
+			int r = game.gameGrid.insertMove(id, game.gameGrid.currentPlayer);
 			if (r < 0) {
-				ownerGrd.ownerFrm.statusBarMsg("Column " + (id + 1) + " is full...");
+				app.getWindow().statusBarMsg("Column " + (id + 1) + " is full...");
 			} else {
-				ownerGrd.ownerFrm.removing = false;
+				app.getWindow().removing = false;
 
 				/*
 				 * se l'inserzione avviene con successo non vengono mostrati messaggi di errore
 				 * o altri
 				 */
-				ownerGrd.ownerFrm.resetStatusBar();
+				app.getWindow().resetStatusBar();
 
 				/* aggiornamento della lista delle mosse a inserzione avvenuta */
-				ownerGrd.ownerFrm.game.nextMove(id);
+				app.getGame().nextMove(id);
 
-				if (!ownerGrd.ownerFrm.game.isNetworkEnabled()) {
+				if (!app.getGame().isNetworkEnabled()) {
 					/*
 					 * dopo aver inserito un gettone automaticamente possiamo anche toglierlo
 					 */
-					// FIXME ownerGrd.ownerFrm.menuMoveBack.setEnabled(true);
-					ownerGrd.ownerFrm.moveBack.setEnabled(true);
+					// FIXME app.getWindow().menuMoveBack.setEnabled(true);
+					app.getWindow().moveBack.setEnabled(true);
 					/*
 					 * dopo aver inserito un gettone automaticamente non � possibile annullare un
 					 * Undo
 					 */
-					// FIXME ownerGrd.ownerFrm.menuMoveForward.setEnabled(false);
-					ownerGrd.ownerFrm.moveForward.setEnabled(false);
+					// FIXME app.getWindow().menuMoveForward.setEnabled(false);
+					app.getWindow().moveForward.setEnabled(false);
 					/*
 					 * la 42esima � l'ultima mossa possibile: non ha pi� senso accettare i
 					 * suggerimenti
 					 */
-					if (ownerGrd.ownerFrm.game.noMoreMoves()) {
-						ownerGrd.ownerFrm.playHint.setEnabled(false);
-						// FIXME ownerGrd.ownerFrm.menuMovePlay.setEnabled(false);
+					if (app.getGame().noMoreMoves()) {
+						app.getWindow().playHint.setEnabled(false);
+						// FIXME app.getWindow().menuMovePlay.setEnabled(false);
 					}
 				}
 				/* aggiornamento della grafica: inserzione virtuale del gettone */
 				// row[r].removeAll();
 				// imageLabel[r].removeAll();
-				if (ownerGrd.ownerFrm.game.gameGrid.currentPlayer > 0)
+				if (app.getGame().gameGrid.currentPlayer > 0)
 					imageLabel[r].setIcon(new ImageIcon(getClass().getResource("/icons/yellow.gif")));
 				else
 					imageLabel[r].setIcon(new ImageIcon(getClass().getResource("/icons/red.gif")));
@@ -161,39 +166,39 @@ public class GraphicColumn extends JPanel {
 				row[r].paint(row[r].getGraphics());
 
 				/* controllo della vincita */
-				Winner win = ownerGrd.ownerFrm.game.gameGrid.isWon(id);
+				Winner win = app.getGame().gameGrid.isWon(id);
 				if (win.isWin()) {
 					ownerGrd.mode = win.mode();
 					ownerGrd.startC = win.startC();
 					ownerGrd.startR = win.startR();
-					ownerGrd.ownerFrm.gameOver = true;
-					ownerGrd.ownerFrm.removing = false;
+					app.getWindow().gameOver = true;
+					app.getWindow().removing = false;
 
 					/*
 					 * evidenziamo il quattro con una breve animazione che termina non appena si d�
 					 * conferma che la partita � conclusa
 					 */
-					if (ownerGrd.ownerFrm.game.gameGrid.currentPlayer > 0)
+					if (app.getGame().gameGrid.currentPlayer > 0)
 						ownerGrd.markFour(r, "yellow_spin.gif");
 					else
 						ownerGrd.markFour(r, "red_spin.gif");
 
 					/* creazione del messaggio di vittoria (o sconfitta) */
 					String message = new String();
-					int winner = ownerGrd.ownerFrm.game.gameGrid.currentPlayer;
+					int winner = app.getGame().gameGrid.currentPlayer;
 
 					/* se la partita � vinta dal giocatore 1... */
 					if (winner > 0)
-						message = "Hai vinto " + ownerGrd.ownerFrm.game.getPlayer1().getName() + "!";
+						message = "Hai vinto " + app.getGame().getPlayer1().getName() + "!";
 					/* se la partita � vinta dal giocatore 2... */
 					else
-						message = "Hai vinto " + ownerGrd.ownerFrm.game.getPlayer2().getName() + "!";
+						message = "Hai vinto " + app.getGame().getPlayer2().getName() + "!";
 
 					/* invio del messaggio di fine partita */
-					ownerGrd.ownerFrm.gameOver(message);
+					app.getWindow().gameOver(message);
 
 					/* animazione */
-					if (ownerGrd.ownerFrm.game.gameGrid.currentPlayer > 0)
+					if (app.getGame().gameGrid.currentPlayer > 0)
 						ownerGrd.markFour(r, "yellow.gif");
 					else
 						ownerGrd.markFour(r, "red.gif");
@@ -205,19 +210,19 @@ public class GraphicColumn extends JPanel {
 					/*
 					 * non appena il gioco in rete finisce, riparte una nuova partita
 					 */
-					if (ownerGrd.ownerFrm.game.isNetworkEnabled()) {
-						ownerGrd.ownerFrm.menuQuickNew_actionPerformed(null);
+					if (app.getGame().isNetworkEnabled()) {
+						app.getWindow().menuQuickNew_actionPerformed(null);
 					}
 				}
 
 				/* conclusione in parit� */
-				else if (ownerGrd.ownerFrm.game.gameGrid.isFull()) {
-					ownerGrd.ownerFrm.gameOver = true;
-					ownerGrd.ownerFrm.removing = false;
+				else if (app.getGame().gameGrid.isFull()) {
+					app.getWindow().gameOver = true;
+					app.getWindow().removing = false;
 					String message = "Partita pari...";
-					ownerGrd.ownerFrm.gameOver(message);
-					if (ownerGrd.ownerFrm.game.isNetworkEnabled()) {
-						ownerGrd.ownerFrm.menuQuickNew_actionPerformed(null);
+					app.getWindow().gameOver(message);
+					if (app.getGame().isNetworkEnabled()) {
+						app.getWindow().menuQuickNew_actionPerformed(null);
 					}
 				}
 
@@ -226,27 +231,28 @@ public class GraphicColumn extends JPanel {
 				 * giocassimo in rete
 				 */
 				// FIXME
-//				if (ownerGrd.ownerFrm.launcherApp.game.isNetworkEnabled())
-//					ownerGrd.ownerFrm.launcherApp.networkGame.myColumn = id;
+//				if (app.getWindow().launcherApp.game.isNetworkEnabled())
+//					app.getWindow().launcherApp.networkGame.myColumn = id;
 
 				/* cambia il turno del giocatore */
-				ownerGrd.ownerFrm.game.gameGrid.changeTurn();
+				app.getGame().gameGrid.changeTurn();
 
 				/*
 				 * se tocca al computer, questo gioca automaticamente la sua mossa
 				 */
 
-				if (ownerGrd.ownerFrm.game.gameGrid.currentPlayer > 0 && !ownerGrd.ownerFrm.game.getPlayer1().isHuman())
-					ownerGrd.ownerFrm.play();
-				else if (ownerGrd.ownerFrm.game.gameGrid.currentPlayer < 0
-						&& !ownerGrd.ownerFrm.game.getPlayer2().isHuman())
-					ownerGrd.ownerFrm.play();
+				if (app.getGame().gameGrid.currentPlayer > 0
+						&& !app.getGame().getPlayer1().isHuman())
+					app.getWindow().play();
+				else if (app.getGame().gameGrid.currentPlayer < 0
+						&& !app.getGame().getPlayer2().isHuman())
+					app.getWindow().play();
 
-				synchronized (this.ownerGrd.ownerFrm) {
+				synchronized (app.getWindow()) {
 					for (int i = 0; i < 7; i++)
 						this.ownerGrd.column[i].flag = false;
 					try {
-						this.ownerGrd.ownerFrm.notify();
+						this.app.getWindow().notify();
 					} catch (Exception exc) {
 					}
 				}
@@ -260,11 +266,11 @@ public class GraphicColumn extends JPanel {
 	 * sovrascritta
 	 */
 	void removeLast() {
-		int r = ownerGrd.ownerFrm.game.gameGrid.numberRow(id);
+		int r = app.getGame().gameGrid.numberRow(id);
 		/* cancellazione fisica della mossa dalla griglia */
-		ownerGrd.ownerFrm.game.gameGrid.removeMove(id);
+		app.getGame().gameGrid.removeMove(id);
 		/* cambio giocatore a quello che ha rimosso */
-		ownerGrd.ownerFrm.game.gameGrid.changeTurn();
+		app.getGame().gameGrid.changeTurn();
 
 		/* eliminazione del gettone virtuale, si sostituisce con un vuoto */
 		row[r].removeAll();
@@ -291,11 +297,11 @@ public class GraphicColumn extends JPanel {
 	 * significato delle righe affini, vedere sopra.
 	 */
 	void loadPawn() {
-		if (!ownerGrd.ownerFrm.gameOver || ownerGrd.ownerFrm.removing) {
-			int r = ownerGrd.ownerFrm.game.gameGrid.insertMove(id, ownerGrd.ownerFrm.game.gameGrid.currentPlayer);
+		if (!app.getWindow().gameOver || app.getWindow().removing) {
+			int r = app.getGame().gameGrid.insertMove(id, app.getGame().gameGrid.currentPlayer);
 			// row[r].removeAll();
 			// imageLabel[r].removeAll();
-			if (ownerGrd.ownerFrm.game.gameGrid.currentPlayer > 0)
+			if (app.getGame().gameGrid.currentPlayer > 0)
 				imageLabel[r].setIcon(new ImageIcon(getClass().getResource("/icons/yellow.gif")));
 			else
 				imageLabel[r].setIcon(new ImageIcon(getClass().getResource("/icons/red.gif")));
@@ -304,42 +310,42 @@ public class GraphicColumn extends JPanel {
 			row[r].paint(row[r].getGraphics());
 
 			/* controllo vincita */
-			Winner win = ownerGrd.ownerFrm.game.gameGrid.isWon(id);
+			Winner win = app.getGame().gameGrid.isWon(id);
 			if (win.isWin()) {
 				ownerGrd.mode = win.mode();
 				ownerGrd.startC = win.startC();
 				ownerGrd.startR = win.startR();
-				ownerGrd.ownerFrm.gameOver = true;
-				ownerGrd.ownerFrm.removing = false;
-				if (ownerGrd.ownerFrm.game.gameGrid.currentPlayer > 0)
+				app.getWindow().gameOver = true;
+				app.getWindow().removing = false;
+				if (app.getGame().gameGrid.currentPlayer > 0)
 					ownerGrd.markFour(r, "yellow_spin.gif");
 				else
 					ownerGrd.markFour(r, "red_spin.gif");
 
-				int winner = ownerGrd.ownerFrm.game.gameGrid.currentPlayer;
+				int winner = app.getGame().gameGrid.currentPlayer;
 				String message = new String();
 				/* se vince il giocatore 1 */
 				if (winner > 0) {
-					if (ownerGrd.ownerFrm.game.getPlayer1().isHuman())
-						message = "Hai vinto, " + ownerGrd.ownerFrm.game.getPlayer1().getName() + "!";
+					if (app.getGame().getPlayer1().isHuman())
+						message = "Hai vinto, " + app.getGame().getPlayer1().getName() + "!";
 					else
 						message = "Hai perso...";
 				}
 				/* se vince il giocatore 2 */
 				else {
-					if (ownerGrd.ownerFrm.game.getPlayer2().isHuman())
-						message = "Hai vinto, " + ownerGrd.ownerFrm.game.getPlayer2().getName() + "!";
+					if (app.getGame().getPlayer2().isHuman())
+						message = "Hai vinto, " + app.getGame().getPlayer2().getName() + "!";
 					else
 						message = "Hai perso...";
 				}
 				/*
 				 * quando invece il gettone viene caricato dalla rete (sempre persa)
 				 */
-				if (ownerGrd.ownerFrm.game.isNetworkEnabled())
+				if (app.getGame().isNetworkEnabled())
 					message = "Hai perso...";
-				ownerGrd.ownerFrm.gameOver(message);
+				app.getWindow().gameOver(message);
 
-				if (ownerGrd.ownerFrm.game.gameGrid.currentPlayer > 0)
+				if (app.getGame().gameGrid.currentPlayer > 0)
 					ownerGrd.markFour(r, "yellow.gif");
 				else
 					ownerGrd.markFour(r, "red.gif");
@@ -347,21 +353,21 @@ public class GraphicColumn extends JPanel {
 				ownerGrd.startC = -1;
 				ownerGrd.startR = -1;
 
-				if (ownerGrd.ownerFrm.game.isNetworkEnabled()) {
-					ownerGrd.ownerFrm.menuQuickNew_actionPerformed(null);
+				if (app.getGame().isNetworkEnabled()) {
+					app.getWindow().menuQuickNew_actionPerformed(null);
 				}
 			}
 			/* controllo pareggio */
-			else if (ownerGrd.ownerFrm.game.gameGrid.isFull()) {
-				ownerGrd.ownerFrm.gameOver = true;
-				ownerGrd.ownerFrm.removing = false;
+			else if (app.getGame().gameGrid.isFull()) {
+				app.getWindow().gameOver = true;
+				app.getWindow().removing = false;
 				String message = "Partita pari...";
-				ownerGrd.ownerFrm.gameOver(message);
-				if (ownerGrd.ownerFrm.game.isNetworkEnabled())
-					ownerGrd.ownerFrm.menuQuickNew_actionPerformed(null);
+				app.getWindow().gameOver(message);
+				if (app.getGame().isNetworkEnabled())
+					app.getWindow().menuQuickNew_actionPerformed(null);
 			}
 		}
-		ownerGrd.ownerFrm.game.gameGrid.changeTurn();
+		app.getGame().gameGrid.changeTurn();
 	}
 
 	public void render(int index, String gifName) {

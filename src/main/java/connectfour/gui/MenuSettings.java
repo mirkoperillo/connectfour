@@ -17,12 +17,18 @@ import connectfour.model.Level;
 public class MenuSettings extends JMenu {
 
 	private static final long serialVersionUID = 4818104178157011749L;
+	private App app;
 	private ApplicationWindow window;
 	private Game game;
 
-	public MenuSettings(ApplicationWindow window) {
-		this.window = window;
-		this.game = this.window.game;
+	private JMenu menuSettingsLevel;
+	private JCheckBoxMenuItem menuSettingsLevelNormal;
+	private JCheckBoxMenuItem menuSettingsLevelHard;
+
+	public MenuSettings(App app) {
+		this.app = app;
+		this.window = app.getWindow();
+		this.game = app.getGame();
 		init();
 	}
 
@@ -31,13 +37,13 @@ public class MenuSettings extends JMenu {
 		setFont(new java.awt.Font("Dialog", 0, 11));
 		setText("Settings");
 
-		JMenu menuSettingsLevel = new JMenu();
+		menuSettingsLevel = new JMenu();
 		menuSettingsLevel.setBackground(SystemColor.control);
 		menuSettingsLevel.setFont(new java.awt.Font("Dialog", 0, 11));
 		menuSettingsLevel.setText("Level");
 
 		/* costruzione del menu Level, voce Normal */
-		JCheckBoxMenuItem menuSettingsLevelNormal = new JCheckBoxMenuItem();
+		menuSettingsLevelNormal = new JCheckBoxMenuItem();
 		menuSettingsLevelNormal.setBackground(SystemColor.control);
 		menuSettingsLevelNormal.setFont(new java.awt.Font("Dialog", 0, 11));
 		menuSettingsLevelNormal.setText("Normal");
@@ -48,7 +54,7 @@ public class MenuSettings extends JMenu {
 		});
 
 		/* costruzione del sottomenu Level, voce Hard */
-		JCheckBoxMenuItem menuSettingsLevelHard = new JCheckBoxMenuItem();
+		menuSettingsLevelHard = new JCheckBoxMenuItem();
 		menuSettingsLevelHard.setBackground(SystemColor.control);
 		menuSettingsLevelHard.setFont(new java.awt.Font("Dialog", 0, 11));
 		menuSettingsLevelHard.setText("Hard");
@@ -58,11 +64,9 @@ public class MenuSettings extends JMenu {
 			}
 		});
 		if (game.getLevel() == Level.HARD) {
-			menuSettingsLevelNormal.setState(false);
-			menuSettingsLevelHard.setState(true);
+			setLevelHard();
 		} else {
-			menuSettingsLevelNormal.setState(true);
-			menuSettingsLevelHard.setState(false);
+			setLevelNormal();
 		}
 
 		menuSettingsLevel.add(menuSettingsLevelNormal);
@@ -83,7 +87,7 @@ public class MenuSettings extends JMenu {
 	}
 
 	public void menuSettingsPlayername_actionPerformed(ActionEvent e) {
-		PlayerNameDialog dlg = new PlayerNameDialog(window, "Players' names", true);
+		PlayerNameDialog dlg = new PlayerNameDialog(app, "Players' names", true);
 		Dimension dlgSize = dlg.getPreferredSize();
 		Dimension frmSize = getSize();
 		Point loc = getLocation();
@@ -92,14 +96,22 @@ public class MenuSettings extends JMenu {
 	}
 
 	public void menuSettingsLevelHard_actionPerformed(ActionEvent e) {
-		window.menuSettingsLevelNormal.setState(false);
-		window.menuSettingsLevelHard.setState(true);
+		setLevelHard();
 		game.setLevel(Level.HARD);
 	}
 
 	public void menuSettingsLevelNormal_actionPerformed(ActionEvent e) {
-		window.menuSettingsLevelNormal.setState(true);
-		window.menuSettingsLevelHard.setState(false);
+		setLevelNormal();
 		game.setLevel(Level.NORMAL);
+	}
+
+	public void setLevelHard() {
+		menuSettingsLevelNormal.setState(false);
+		menuSettingsLevelHard.setState(true);
+	}
+
+	public void setLevelNormal() {
+		menuSettingsLevelNormal.setState(true);
+		menuSettingsLevelHard.setState(false);
 	}
 }

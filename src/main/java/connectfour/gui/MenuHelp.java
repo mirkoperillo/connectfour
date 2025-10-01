@@ -19,9 +19,9 @@ public class MenuHelp extends JMenu {
 	private ApplicationWindow window;
 	private Game game;
 
-	public MenuHelp(ApplicationWindow window) {
-		this.window = window;
-		this.game = this.window.game;
+	public MenuHelp(App app) {
+		this.window = app.getWindow();
+		this.game = app.getGame();
 		init();
 	}
 

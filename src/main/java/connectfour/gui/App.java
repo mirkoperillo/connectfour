@@ -5,20 +5,22 @@ import connectfour.model.Configuration;
 import connectfour.model.Game;
 import connectfour.model.SavedGame;
 
-public class Gui {
+public class App {
 
 	/* variabili per la gestione del frame */
-	public ApplicationWindow window;
+	private ApplicationWindow window;
 
-	public Game game;
+	private Game game;
 
 	private CfgManager cfgManager;
 
-	public Gui() {
+	public App() {
 		cfgManager = new CfgManager();
-
 		Configuration cfg = cfgManager.loadCfg();
+
 		this.game = new Game(cfg);
+		window = new ApplicationWindow(this);
+
 		/*
 		 * in rete non viene considerata l'ultima partita giocata; altrimenti viene
 		 * caricata - se precedentemente non era stata conclusa
@@ -29,11 +31,18 @@ public class Gui {
 		}
 		// networkGame = new NetworkManager(this);
 
-		window = new ApplicationWindow(game);
 	}
 
 	public void render() {
 		window.render();
+	}
+
+	public ApplicationWindow getWindow() {
+		return window;
+	}
+
+	public Game getGame() {
+		return game;
 	}
 
 }

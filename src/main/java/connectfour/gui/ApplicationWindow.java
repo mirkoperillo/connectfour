@@ -31,7 +31,6 @@ import java.awt.event.WindowEvent;
 import javax.swing.BorderFactory;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
-import javax.swing.JCheckBoxMenuItem;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -50,6 +49,7 @@ public class ApplicationWindow extends JFrame {
 
 	private static final long serialVersionUID = 5468281161687521106L;
 
+	private App app;
 	ThreadMouse eventAvoider;
 	/* flag che dichiara se la partita e' stata conclusa */
 	public boolean gameOver = false;
@@ -61,18 +61,16 @@ public class ApplicationWindow extends JFrame {
 	public boolean removing = false;
 
 	/* l'applicazione che ha aperto il frame */
-	public Game game;
+	private Game game;
 
 	/* dichiarazione dei pannelli che costituiscono la finestra principale */
 	private JPanel contentPane;
-	public GraphicGrid graphicGrid;
+	private GraphicGrid graphicGrid;
+
 	private BorderLayout borderLayout;
 
 	/* dichiarazione della barra di menu e dei relativi sottomenu */
 	private MenuBar menuBar;
-
-	public JCheckBoxMenuItem menuSettingsLevelNormal;
-	public JCheckBoxMenuItem menuSettingsLevelHard;
 
 	/* dichiarazione della toolbar e delle relative icone */
 	private JToolBar toolBar;
@@ -87,16 +85,18 @@ public class ApplicationWindow extends JFrame {
 	 */
 	private JLabel statusBar = new JLabel(" ");
 
-	public ApplicationWindow(Game game) {
+	public ApplicationWindow(App app) {
+		this.app = app;
+		this.game = app.getGame();
 		try {
 			UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		eventAvoider = new ThreadMouse(this);
+		eventAvoider = new ThreadMouse(app);
 
 		enableEvents(AWTEvent.WINDOW_EVENT_MASK);
-		this.game = game;
+		this.game = app.getGame();
 		/* invocazione della funzione di inizializzazione */
 		try {
 			init();
@@ -128,7 +128,7 @@ public class ApplicationWindow extends JFrame {
 		statusBar.setBackground(SystemColor.control);
 
 		/* inizializzazione della barra di menu */
-		menuBar = new MenuBar(this);// JMenuBar();
+		menuBar = new MenuBar(app);// JMenuBar();
 
 //		/* costruzione del menu Move, voce Back */
 //		menuMoveBack = new JMenuItem();
@@ -256,7 +256,7 @@ public class ApplicationWindow extends JFrame {
 		toolBar.addSeparator();
 
 		/* costruzione della griglia grafica */
-		graphicGrid = new GraphicGrid(this);
+		graphicGrid = new GraphicGrid(app);
 		graphicGrid.setPreferredSize(new Dimension(340, 355));
 
 		/* assemblaggio del frame */
@@ -345,11 +345,9 @@ public class ApplicationWindow extends JFrame {
 
 		/* livello corrente di gioco */
 		if (game.getLevel() == Level.HARD) {
-			menuSettingsLevelNormal.setState(false);
-			menuSettingsLevelHard.setState(true);
+			menuBar.setLevelHard();
 		} else {
-			menuSettingsLevelNormal.setState(true);
-			menuSettingsLevelHard.setState(false);
+			menuBar.setLevelNormal();
 		}
 
 		/* se tocca al computer, esso gioca la propria mossa */
@@ -361,7 +359,7 @@ public class ApplicationWindow extends JFrame {
 	/* attivazione di Game>New, apertura di una nuova partita con dialog */
 	public void menuGameNew_actionPerformed(ActionEvent e) {
 		/* apertura del dialog con le impostazioni di gioco */
-		NewGameDialog dlg = new NewGameDialog((JFrame) this, "", true);
+		NewGameDialog dlg = new NewGameDialog(app, "", true);
 		Dimension dlgSize = dlg.getPreferredSize();
 		Dimension frmSize = getSize();
 		Point loc = getLocation();
@@ -394,11 +392,9 @@ public class ApplicationWindow extends JFrame {
 		}
 
 		if (game.getLevel() == Level.HARD) {
-			menuSettingsLevelNormal.setState(false);
-			menuSettingsLevelHard.setState(true);
+			menuBar.setLevelHard();
 		} else {
-			menuSettingsLevelNormal.setState(true);
-			menuSettingsLevelHard.setState(false);
+			menuBar.setLevelNormal();
 		}
 
 		/* se abilitiamo la modalita' rete per la prima volta */
@@ -720,6 +716,14 @@ public class ApplicationWindow extends JFrame {
 		playHint.setEnabled(true);
 		moveForward.setEnabled(false);
 
+	}
+
+	public GraphicGrid getGraphicGrid() {
+		return graphicGrid;
+	}
+
+	public MenuBar getMenuBars() {
+		return menuBar;
 	}
 
 }

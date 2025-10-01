@@ -26,14 +26,13 @@ import javax.swing.JPanel;
 public class GraphicGrid extends JPanel {
 
 	private static final long serialVersionUID = -166299791939576787L;
+
+	private App app;
 	/* variabili */
 	/* layout del pannello */
 	GridLayout gridLayout;
 	int columns = 7;
 	int rows = 1;
-
-	/* frame a cui il pannello appartiene */
-	ApplicationWindow ownerFrm;
 
 	public GraphicColumn column[] = new GraphicColumn[7];
 
@@ -44,8 +43,9 @@ public class GraphicGrid extends JPanel {
 
 	/* metodi */
 	/* costruttore parametrico */
-	public GraphicGrid(ApplicationWindow owner) {
-		ownerFrm = owner;
+	public GraphicGrid(App app) {
+		// ownerFrm = owner;
+		this.app = app;
 		try {
 			init();
 		} catch (Exception ex) {
@@ -68,7 +68,7 @@ public class GraphicGrid extends JPanel {
 		 */
 		Dimension gd = getSize();
 		for (int i = 0; i < columns; i++) {
-			column[i] = new GraphicColumn(i, this);
+			column[i] = new GraphicColumn(app, i, this);
 			column[i].setPreferredSize(new Dimension(gd.width / 7, gd.height));
 			this.add(column[i], i);
 		}
@@ -83,16 +83,16 @@ public class GraphicGrid extends JPanel {
 	/* procedura di rimozione di un gettone */
 	void removeLast() {
 		/* nella lista delle mosse non viene eliminato */
-		int c = ownerFrm.game.removeLastMove();
+		int c = app.getGame().removeLastMove();
 		column[c].removeLast();
 	}
 
 	/* procedura di inserzione automatica di un gettone */
 	public void loadGrid(int c) {
 		column[c].loadPawn();
-		if (!ownerFrm.game.isNetworkEnabled()) {
+		if (!app.getGame().isNetworkEnabled()) {
 			// FIXME ownerFrm.menuMoveBack.setEnabled(true);
-			ownerFrm.moveBack.setEnabled(true);
+			app.getWindow().moveBack.setEnabled(true);
 		}
 	}
 

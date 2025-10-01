@@ -19,9 +19,9 @@ public class MenuMove extends JMenu {
 	private JMenuItem menuMoveForward;
 	private JMenuItem menuMovePlay;
 
-	public MenuMove(ApplicationWindow window) {
-		this.window = window;
-		this.game = this.window.game;
+	public MenuMove(App app) {
+		this.window = app.getWindow();
+		this.game = app.getGame();
 		init();
 	}
 

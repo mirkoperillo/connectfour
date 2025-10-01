@@ -10,11 +10,11 @@ import java.net.Socket;
 import java.net.SocketException;
 import java.net.UnknownHostException;
 
-import connectfour.gui.Gui;
+import connectfour.gui.App;
 
 public class NetworkManager {
 
-	private Gui gui;
+	private App app;
 
 	public Socket s;
 	public ServerSocket ss;
@@ -49,8 +49,8 @@ public class NetworkManager {
 	/* nome o ip dell'avversario */
 	public String hostName;
 
-	public NetworkManager(Gui gui) {
-		this.gui = gui;
+	public NetworkManager(App app) {
+		this.app = app;
 	}
 
 	/* __________________________________________________________________________ */
@@ -69,10 +69,10 @@ public class NetworkManager {
 		// FIXME gui.window.menuMoveBack.setEnabled(false);
 		// FIXME gui.window.menuMovePlay.setEnabled(false);
 		// FIXME gui.window.menuMoveForward.setEnabled(false);
-		gui.window.newGame.setEnabled(false);
-		gui.window.moveBack.setEnabled(false);
-		gui.window.playHint.setEnabled(false);
-		gui.window.moveForward.setEnabled(false);
+		app.getWindow().newGame.setEnabled(false);
+		app.getWindow().moveBack.setEnabled(false);
+		app.getWindow().playHint.setEnabled(false);
+		app.getWindow().moveForward.setEnabled(false);
 		// frame.menuSettingsLevel.setEnabled(false);
 
 		/* nome o ip dell'avversario */
@@ -97,7 +97,7 @@ public class NetworkManager {
 			/* avviso di avventuta connessione */
 			String connectionOkMsg = String.format("Connected to host %s, at door: %s from: %s",
 					s.getInetAddress().getHostName(), s.getLocalPort(), s.getPort());
-			gui.window.statusBarMsg(connectionOkMsg);
+			app.getWindow().statusBarMsg(connectionOkMsg);
 
 			/*
 			 * inizio della partita come client - la ricerca di un server non ha dato
@@ -124,25 +124,25 @@ public class NetworkManager {
 					 * gioco e riceve il turno
 					 */
 					column = receive(c_in);
-					gui.window.graphicGrid.loadGrid(column);
-					gui.game.nextMove(column);
+					app.getWindow().getGraphicGrid().loadGrid(column);
+					app.getGame().nextMove(column);
 					neturn = true;
 				}
 			}
 		} catch (UnknownHostException uhe) {
-			gui.window.statusBarMsg("Unknown host name...");
+			app.getWindow().statusBarMsg("Unknown host name...");
 		}
 		/* non trovando il server, il giocatore si offre di diventarlo */
 		catch (ConnectException ce) {
 			amIserver = true;
 			neturn = false;
-			gui.window.statusBarMsg("Server not found, initializing new server...");
+			app.getWindow().statusBarMsg("Server not found, initializing new server...");
 		}
 		/* l'avversario ha terminato il programma, non c'� nessuno ad ascoltare */
 		catch (SocketException se) {
-			gui.window.statusBarMsg("Net game is over (maybe no one hears you)");
+			app.getWindow().statusBarMsg("Net game is over (maybe no one hears you)");
 		} catch (Exception e) {
-			gui.window.statusBarMsg("Net game is over (maybe no one hears you)");
+			app.getWindow().statusBarMsg("Net game is over (maybe no one hears you)");
 		}
 
 		/* inizializzazione del server */
@@ -150,9 +150,9 @@ public class NetworkManager {
 			try {
 				/* attesa del client */
 				ss = new ServerSocket(serverPort);
-				gui.window.statusBarMsg("Waiting for your partner response...");
+				app.getWindow().statusBarMsg("Waiting for your partner response...");
 				s = ss.accept();
-				gui.window.statusBarMsg("Connected to host " + s.getInetAddress().getHostName() + " at door: "
+				app.getWindow().statusBarMsg("Connected to host " + s.getInetAddress().getHostName() + " at door: "
 						+ s.getLocalPort() + " from: " + s.getPort());
 
 				/*
@@ -185,8 +185,8 @@ public class NetworkManager {
 						 * gioco e riceve il turno
 						 */
 						column = receive(s_in);
-						gui.window.graphicGrid.loadGrid(column);
-						gui.game.nextMove(column);
+						app.getWindow().getGraphicGrid().loadGrid(column);
+						app.getGame().nextMove(column);
 						neturn = true;
 					}
 				}
@@ -195,10 +195,10 @@ public class NetworkManager {
 			 * l'avversario ha terminato il programma, non c'� nessuno ad ascoltare
 			 */
 			catch (SocketException se) {
-				gui.window.statusBarMsg("Net game is over (maybe no one hears you)");
+				app.getWindow().statusBarMsg("Net game is over (maybe no one hears you)");
 				se.printStackTrace();
 			} catch (Exception e) {
-				gui.window.statusBarMsg("Net game is over (maybe no one hears you)");
+				app.getWindow().statusBarMsg("Net game is over (maybe no one hears you)");
 				e.printStackTrace();
 			}
 		}

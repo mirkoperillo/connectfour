@@ -3,13 +3,13 @@
 begin
 
 //player
-multiPlayer = 0;
-singlePlayer = 1;
+singlePlayer = 0;
+multiPlayer = 1;
 name1 = 'Player 1';
 name2 = 'Player 2';
 
 //network
-ip = 'localhost';
+ip = '';
 
 //game
 level = 4;

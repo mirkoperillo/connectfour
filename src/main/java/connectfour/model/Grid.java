@@ -1,6 +1,6 @@
 package connectfour.model;
 
-import connectfour.gui.Gui;
+import connectfour.gui.App;
 
 /*
 
@@ -31,7 +31,7 @@ import connectfour.gui.Gui;
 public class Grid {
 
 	// riferimento all' oggetto CFApp che ha costruito la griglia
-	Gui launcherApp;
+	App launcherApp;
 
 	/*
 	 * giocatore giallo. L'inizializzazione a 1 significa che per regola il gioco
@@ -45,7 +45,7 @@ public class Grid {
 	// dei propri slots.
 	private int grid[][];
 
-	public Grid(Gui launcher) {
+	public Grid(App launcher) {
 		launcherApp = launcher;
 		this.grid = new int[6][7];
 		init();

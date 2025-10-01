@@ -26,19 +26,20 @@ import java.awt.event.ActionListener;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
 import javax.swing.JDialog;
-import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JRadioButton;
 import javax.swing.JTextField;
 
+import connectfour.gui.App;
 import connectfour.gui.ApplicationWindow;
 
 public class NewGameDialog extends JDialog {
 
 	private static final long serialVersionUID = 611851780452800134L;
 	/* variabili: il frame owner di questo dialog, le componenti ed i pulsanti */
-	ApplicationWindow ownerFrm;
+	App app;
+	ApplicationWindow window;
 	JRadioButton singlePlayer;
 	JRadioButton multiPlayer;
 	JRadioButton playerOne;
@@ -50,9 +51,9 @@ public class NewGameDialog extends JDialog {
 
 	/* metodi */
 	/* costruttore parametrico */
-	public NewGameDialog(JFrame frame, String title, boolean modal) {
-		super(frame, title, modal);
-		ownerFrm = (ApplicationWindow) frame;
+	public NewGameDialog(App app, String title, boolean modal) {
+		super(app.getWindow(), title, modal);
+		window = app.getWindow();
 		try {
 			init();
 			pack();
@@ -93,8 +94,8 @@ public class NewGameDialog extends JDialog {
 		singlePlayer = new JRadioButton();
 		singlePlayer.setFont(new java.awt.Font("Dialog", 0, 11));
 		singlePlayer.setText("Single Player, as:");
-		if ((ownerFrm.game.getPlayer1().isHuman() && !ownerFrm.game.getPlayer2().isHuman())
-				|| (!ownerFrm.game.getPlayer1().isHuman() && ownerFrm.game.getPlayer2().isHuman())) {
+		if ((app.getGame().getPlayer1().isHuman() && !app.getGame().getPlayer2().isHuman())
+				|| (!app.getGame().getPlayer1().isHuman() && app.getGame().getPlayer2().isHuman())) {
 			singlePlayer.setSelected(true);
 		}
 		singlePlayer.addActionListener(new ActionListener() {
@@ -109,7 +110,7 @@ public class NewGameDialog extends JDialog {
 		playerOne.setText("Player 1");
 		if (!singlePlayer.isSelected())
 			playerOne.setEnabled(false);
-		if (ownerFrm.game.getPlayer1().isHuman())
+		if (app.getGame().getPlayer1().isHuman())
 			playerOne.setSelected(true);
 		playerOne.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
@@ -123,7 +124,7 @@ public class NewGameDialog extends JDialog {
 		playerTwo.setText("Player 2");
 		if (!singlePlayer.isSelected())
 			playerTwo.setEnabled(false);
-		if (ownerFrm.game.getPlayer2().isHuman() && !playerOne.isSelected())
+		if (app.getGame().getPlayer2().isHuman() && !playerOne.isSelected())
 			playerTwo.setSelected(true);
 		playerTwo.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
@@ -135,7 +136,7 @@ public class NewGameDialog extends JDialog {
 		multiPlayer = new JRadioButton();
 		multiPlayer.setFont(new java.awt.Font("Dialog", 0, 11));
 		multiPlayer.setText("Multi Player");
-		if (ownerFrm.game.getPlayer1().isHuman() && ownerFrm.game.getPlayer2().isHuman()) {
+		if (app.getGame().getPlayer1().isHuman() && app.getGame().getPlayer2().isHuman()) {
 			multiPlayer.setSelected(true);
 		}
 		multiPlayer.addActionListener(new ActionListener() {
@@ -150,7 +151,7 @@ public class NewGameDialog extends JDialog {
 		network.setText("Network, versus: ");
 		if (!multiPlayer.isSelected())
 			network.setEnabled(false);
-		if (ownerFrm.game.isNetworkGame())
+		if (app.getGame().isNetworkGame())
 			network.setSelected(true);
 		network.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
@@ -163,7 +164,7 @@ public class NewGameDialog extends JDialog {
 		 */
 		enemyAddress = new JTextField();
 		enemyAddress.setFont(new java.awt.Font("Dialog", 0, 11));
-		enemyAddress.setText(ownerFrm.game.getHostname());
+		enemyAddress.setText(app.getGame().getHostname());
 		if (!network.isSelected())
 			enemyAddress.setEnabled(false);
 
@@ -258,7 +259,7 @@ public class NewGameDialog extends JDialog {
 	 * ritornando al frame chiamante
 	 */
 	public void cancelButton_actionPerformed(ActionEvent e) {
-		ownerFrm.game.setBeginNewMatch(false);
+		app.getGame().setBeginNewMatch(false);
 		dispose();
 	}
 
@@ -271,30 +272,30 @@ public class NewGameDialog extends JDialog {
 		/* scelta partita singolo giocatore contro il computer */
 		if (singlePlayer.isSelected()) {
 			if (playerOne.isSelected()) {
-				ownerFrm.game.getPlayer1().setHuman(true);
-				ownerFrm.game.getPlayer2().setHuman(false);
+				app.getGame().getPlayer1().setHuman(true);
+				app.getGame().getPlayer2().setHuman(false);
 			} else {
-				ownerFrm.game.getPlayer1().setHuman(false);
-				ownerFrm.game.getPlayer2().setHuman(true);
+				app.getGame().getPlayer1().setHuman(false);
+				app.getGame().getPlayer2().setHuman(true);
 			}
-			ownerFrm.game.setNetworkGame(false);
+			app.getGame().setNetworkGame(false);
 		}
 
 		/* scelta partita multigiocatore... */
 		else {
-			ownerFrm.game.getPlayer1().setHuman(true);
-			ownerFrm.game.getPlayer2().setHuman(true);
+			app.getGame().getPlayer1().setHuman(true);
+			app.getGame().getPlayer2().setHuman(true);
 			/* ...su un pc */
 			if (!network.isSelected() || !network.isEnabled()) {
-				ownerFrm.game.setNetworkGame(false);
+				app.getGame().setNetworkGame(false);
 			}
 			/* ...in rete */
 			else {
-				ownerFrm.game.setNetworkGame(true);
+				app.getGame().setNetworkGame(true);
 			}
 		}
-		ownerFrm.game.setHostname(enemyAddress.getText());
-		ownerFrm.game.setBeginNewMatch(true);
+		app.getGame().setHostname(enemyAddress.getText());
+		app.getGame().setBeginNewMatch(true);
 		dispose();
 	}
 

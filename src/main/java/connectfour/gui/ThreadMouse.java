@@ -22,8 +22,8 @@ public class ThreadMouse extends Thread {
 
 	ApplicationWindow mf;
 
-	public ThreadMouse(ApplicationWindow mf) {
-		this.mf = mf;
+	public ThreadMouse(App app) {
+		this.mf = app.getWindow();
 	}
 
 	public void run() {
@@ -32,7 +32,7 @@ public class ThreadMouse extends Thread {
 
 			synchronized (mf) {
 				for (int i = 0; i < 7; i++)
-					mf.graphicGrid.column[i].flag = true;
+					mf.getGraphicGrid().column[i].flag = true;
 				try {
 					mf.wait();
 				} catch (Exception ex) {

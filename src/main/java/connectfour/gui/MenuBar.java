@@ -5,33 +5,31 @@ import java.awt.event.ActionEvent;
 
 import javax.swing.JMenuBar;
 
-import connectfour.model.Game;
-
 public class MenuBar extends JMenuBar {
 
 	private static final long serialVersionUID = 3100829130843054789L;
+
+	private App app;
 	private ApplicationWindow window;
-	private Game game;
 
 	private MenuGame menuGame;
 	private MenuSettings menuSettings;
 	private MenuMove menuMove;
 	private MenuHelp menuHelp;
 
-	public MenuBar(ApplicationWindow window) {
-		this.window = window;
-		this.game = window.game;
-		init();
+	public MenuBar(App app) {
+		this.app = app;
+		this.window = app.getWindow();
 	}
 
 	private void init() {
 		setBackground(SystemColor.control);
 		setFont(new java.awt.Font("Dialog", 0, 11));
 
-		menuGame = new MenuGame(window);
-		menuSettings = new MenuSettings(window);
-		menuMove = new MenuMove(window);
-		menuHelp = new MenuHelp(window);
+		menuGame = new MenuGame(app);
+		menuSettings = new MenuSettings(app);
+		menuMove = new MenuMove(app);
+		menuHelp = new MenuHelp(app);
 
 		add(menuGame);
 		add(menuMove);
@@ -71,6 +69,14 @@ public class MenuBar extends JMenuBar {
 
 	public void enableMoveBack() {
 		menuMove.enableMoveBack();
+	}
+
+	public void setLevelHard() {
+		menuSettings.setLevelHard();
+	}
+
+	public void setLevelNormal() {
+		menuSettings.setLevelNormal();
 	}
 
 }

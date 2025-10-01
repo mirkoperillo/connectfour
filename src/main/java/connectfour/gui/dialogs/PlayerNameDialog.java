@@ -25,11 +25,11 @@ import java.awt.event.ActionListener;
 
 import javax.swing.JButton;
 import javax.swing.JDialog;
-import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
 
+import connectfour.gui.App;
 import connectfour.gui.ApplicationWindow;
 
 public class PlayerNameDialog extends JDialog {
@@ -37,7 +37,8 @@ public class PlayerNameDialog extends JDialog {
 	private static final long serialVersionUID = -1732349663926972731L;
 	/* variabili */
 	/* frame owner */
-	ApplicationWindow ownerFrm;
+	private App app;
+	ApplicationWindow window;
 	/* layout del dialog */
 	GridLayout gridLayout = new GridLayout(3, 2);
 	JLabel name1 = new JLabel();
@@ -53,9 +54,10 @@ public class PlayerNameDialog extends JDialog {
 
 	/* metodi */
 	/* costruttore parametrico */
-	public PlayerNameDialog(JFrame frame, String title, boolean modal) {
-		super(frame, title, modal);
-		ownerFrm = (ApplicationWindow) frame;
+	public PlayerNameDialog(App app, String title, boolean modal) {
+		super(app.getWindow(), title, modal);
+		this.app = app;
+		window = app.getWindow();
 		try {
 			init();
 			pack();
@@ -77,10 +79,10 @@ public class PlayerNameDialog extends JDialog {
 		name2.setText("Player 2: ");
 
 		player1name.setFont(new java.awt.Font("Dialog", 0, 11));
-		player1name.setText(ownerFrm.game.getPlayer1().getName());
+		player1name.setText(app.getGame().getPlayer1().getName());
 
 		player2name.setFont(new java.awt.Font("Dialog", 0, 11));
-		player2name.setText(ownerFrm.game.getPlayer2().getName());
+		player2name.setText(app.getGame().getPlayer2().getName());
 
 		okButton.setFont(new java.awt.Font("Dialog", 0, 11));
 		okButton.setText("OK");
@@ -131,13 +133,13 @@ public class PlayerNameDialog extends JDialog {
 			else
 				name = name.substring(0, name.length());
 			/* nuovo nome impostato, analogo per il giocatore 2 */
-			ownerFrm.game.getPlayer1().setName(name);
+			app.getGame().getPlayer1().setName(name);
 			name = player2name.getText();
 			if (name.length() > 20)
 				name = name.substring(0, 20);
 			else
 				name = name.substring(0, name.length());
-			ownerFrm.game.getPlayer2().setName(name);
+			app.getGame().getPlayer2().setName(name);
 		} catch (Exception ex) {
 			ex.printStackTrace();
 		}
